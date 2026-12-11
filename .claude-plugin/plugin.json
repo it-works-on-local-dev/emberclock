@@ -1,5 +1,6 @@
 {
   "name": "emberclock",
   "description": "Token usage, plan-limit predictions and a prompt-cache clock above the prompt",
+  "license": "MIT",
   "types": "./types/index.d.ts"
 }
