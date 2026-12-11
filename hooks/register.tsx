@@ -574,7 +574,9 @@ async function onMeasure($: $, e: SessionMeasureInput): Promise<void> {
   await update($, usage, () => snapshot)
   const t = await $.clock.now()
 
-  if (e.rateLimits.length > 0) {
+  // Only a measurement whose limits moved is a new reading: re-stamping
+  // unchanged figures would pass old values off as fresh to other sessions.
+  if (e.changed.includes('rateLimits') && e.rateLimits.length > 0) {
     const fresh: Reading[] = e.rateLimits.map(r => ({ at: t, kind: r.kind, percentUsed: r.percentUsed, resetsAt: r.resetsAt }))
     const shared = await shareReadings($, fresh, t).catch(() => appendReadings([], fresh, t))
     await update($, readings, () => shared)

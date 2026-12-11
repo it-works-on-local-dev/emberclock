@@ -332,3 +332,15 @@ test('a spend limit with no reset time toasts again after it drops back below 80
 
   expect(w.toasts).toEqual(['Spend limit at 80%', 'Spend limit at 80%'])
 })
+
+test('a measurement whose limits did not change adds no shared reading', async ($, on) => {
+  const w = world(on)
+  await start($)
+  await step($, w, usage())
+  await measure($, { rateLimits: [{ kind: 'five_hour', percentUsed: 30, resetsAt: RESETS_5H }], changed: ['rateLimits'] })
+  await w.clock.advance(4 * MIN)
+  // Re-stamped, this would be a second reading 4 minutes on, ending "measuring…".
+  await measure($, { rateLimits: [{ kind: 'five_hour', percentUsed: 30, resetsAt: RESETS_5H }], changed: ['context'] })
+
+  expect(await bandText($, 'desktop')).toContain('5h 30% measuring…')
+})
