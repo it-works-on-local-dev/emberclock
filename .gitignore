@@ -1,3 +1,20 @@
 .claude/worktrees/
 .DS_Store
 .claude-plugin/types/
+
+# Local planning notes, never published
+plans/
+
+# Secrets and local environment: keep them out of this public repository
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+.claude/settings.local.json
+
+# Tooling output
+node_modules/
+*.log
