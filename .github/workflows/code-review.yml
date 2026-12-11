@@ -1,0 +1,33 @@
+# This repository's pull requests are reviewed through the shared review workflow
+# in it-works-on-local-dev/code-review. Written by /iwol:setup.
+name: Code Review
+
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+    branches: [main]
+  # A comment line starting "/review [claude|codex|antigravity] [model] [effort] [sub|api]" asks for a fresh review
+  issue_comment:
+    types: [created]
+
+jobs:
+  review:
+    # GitHub shows the called workflow's checks as "Code Review / Reviewer / <job>", the review job
+    # named after its engine, as in "Code Review / Reviewer / Claude"
+    name: Reviewer
+    # The workflow posts through the review app's own token
+    permissions:
+      contents: read
+    uses: it-works-on-local-dev/code-review/.github/workflows/code-review.yml@v2
+    # Only the secrets the workflow declares, not every repository and organisation secret
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+      REVIEW_APP_PRIVATE_KEY: ${{ secrets.REVIEW_APP_PRIVATE_KEY }}
+    with:
+      package-manager: npm
+      review-app-client-id: ${{ vars.REVIEW_APP_CLIENT_ID }}
+      approve: true
+      checks: |
+        run_step check validate npx -y @anthropic-ai/claude-code plugin validate .
+        run_step check typecheck npx -y -p typescript tsc -p .
+        run_step check test npx -y @anthropic-ai/claude-code plugin test .
