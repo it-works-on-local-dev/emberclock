@@ -1,0 +1,6 @@
+{
+  "name": "emberclock",
+  "version": "0.1.0",
+  "description": "Token usage, plan-limit predictions and a prompt-cache clock above the prompt",
+  "types": "./types/index.d.ts"
+}
