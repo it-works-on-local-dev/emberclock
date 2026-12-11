@@ -46,6 +46,18 @@ In the desktop app, where `/plugin` doesn't run: click **+** next to the prompt 
 
 Answer `y` to add the marketplace, then pick the user scope so Emberclock loads in every session, the desktop app's Code tab included. It is active as soon as it installs.
 
+### Update
+
+Every commit to `main` is a new version. To get the latest, fetch the marketplace, then update the plugin and restart the session:
+
+```bash
+claude plugin marketplace update emberclock
+```
+
+```bash
+claude plugin update emberclock
+```
+
 ## Commands
 
 | Command | What it does |
@@ -63,7 +75,7 @@ The band's `[-]` collapses it for the current session only.
 
 - To hide the band: `/emberclock off`.
 - To turn Emberclock off without removing it: `claude plugin disable emberclock`, and `claude plugin enable emberclock` to turn it back on.
-- To remove Emberclock: `claude plugin uninstall emberclock`.
+- To remove Emberclock: `claude plugin uninstall emberclock`, then `claude plugin marketplace remove emberclock` to drop its marketplace too.
 
 ## Developing
 
