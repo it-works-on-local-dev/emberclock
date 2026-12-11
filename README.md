@@ -66,4 +66,4 @@ npx -y -p typescript tsc -p .
 claude plugin test .
 ```
 
-`tsc` needs Claude Code's type declarations in `.claude-plugin/types/`, which Claude Code writes (git-ignored) the first time it loads the mod from this folder. The mod targets Claude Code 2.1.341 or newer.
+`tsc` needs Claude Code's type declarations in `.claude-plugin/types/`, which Claude Code writes (git-ignored) the first time it loads the mod from this folder, so it runs locally only. The review's checks run `validate`, which reports type errors as warnings, and `test`. The mod targets Claude Code 2.1.341 or newer.

@@ -29,5 +29,4 @@ jobs:
       approve: true
       checks: |
         run_step check validate npx -y @anthropic-ai/claude-code plugin validate .
-        run_step check typecheck npx -y -p typescript tsc -p .
         run_step check test npx -y @anthropic-ai/claude-code plugin test .
