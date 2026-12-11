@@ -23,6 +23,7 @@ import {
   nextTtl,
   predict,
   pruneSteps,
+  releasedToastKeys,
   readingsOf,
   reportLines,
   reportText,
@@ -243,7 +244,13 @@ async function toastLimits($: $, fresh: readonly Reading[], shared: readonly Rea
   }
 }
 
-async function pruneToastKeys($: $, t: number): Promise<void> {
+async function pruneToastKeys($: $, fresh: readonly Reading[], t: number): Promise<void> {
+  for (const key of fresh.flatMap(releasedToastKeys)) {
+    if ((await $.store.get(key)) !== undefined) {
+      await $.store.delete(key)
+    }
+  }
+
   for (const key of await $.store.keys()) {
     if (isStaleToastKey(key, t)) {
       await $.store.delete(key)
@@ -572,7 +579,7 @@ async function onMeasure($: $, e: SessionMeasureInput): Promise<void> {
     const shared = await shareReadings($, fresh, t).catch(() => appendReadings([], fresh, t))
     await update($, readings, () => shared)
     await toastLimits($, fresh, shared, t).catch(() => undefined)
-    await pruneToastKeys($, t).catch(() => undefined)
+    await pruneToastKeys($, fresh, t).catch(() => undefined)
   }
   await armCacheToast($).catch(() => undefined)
 }

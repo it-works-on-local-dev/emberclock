@@ -319,3 +319,16 @@ test('no cache-cold toast when the re-cache is small', async ($, on) => {
 
   expect(w.toasts).toEqual([])
 })
+
+test('a spend limit with no reset time toasts again after it drops back below 80%', async ($, on) => {
+  const w = world(on)
+  await start($)
+  const spend = async (percentUsed: number) =>
+    measure($, { rateLimits: [{ kind: 'spend_limit', percentUsed }], changed: ['rateLimits'] })
+  await spend(81)
+  await spend(82)
+  await spend(20)
+  await spend(85)
+
+  expect(w.toasts).toEqual(['Spend limit at 80%', 'Spend limit at 80%'])
+})

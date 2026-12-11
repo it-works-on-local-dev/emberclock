@@ -422,6 +422,19 @@ export async function claimToast(
   return won
 }
 
+/**
+ * The claims to release for a window that reports no reset time (a gateway's
+ * spend limit): those of every threshold the reading is back below, so the
+ * next crossing toasts again. A window with a reset time gets new keys anyway.
+ */
+export function releasedToastKeys(reading: Reading): string[] {
+  if (reading.resetsAt !== undefined) {
+    return []
+  }
+
+  return THRESHOLDS.filter(t => reading.percentUsed < t).map(t => toastKey(reading.kind, t, undefined))
+}
+
 /** A toast key whose window reset more than a day ago, so it can go. */
 export function isStaleToastKey(key: string, now: number): boolean {
   const match = /^toast:[^:]+:\d+:(.+)$/.exec(key)
@@ -465,7 +478,7 @@ export function predictionText(p: Prediction): string {
     case 'hits':
       return `⚠ full in ${formatDuration(p.inMs ?? 0)}`
     case 'limited':
-      return `resets in ${formatDuration(p.resetsInMs ?? 0)}`
+      return p.resetsInMs === undefined ? 'limit reached' : `resets in ${formatDuration(p.resetsInMs)}`
   }
 }
 

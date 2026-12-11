@@ -19,6 +19,8 @@ import {
   nextTtl,
   predict5h,
   predictWeekly,
+  predictionText,
+  releasedToastKeys,
   rollingRate,
   toastKey,
 } from './logic'
@@ -103,6 +105,14 @@ describe('predictions', () => {
     const limited = predict5h([reading(0, 99), reading(10 * MIN, 100)], T0 + 10 * MIN)
     expect(limited?.state).toBe('limited')
     expect(limited?.color).toBe('error')
+    expect(predictionText(limited ?? { state: 'limited', percentUsed: 100, color: 'error' })).toBe('resets in 1h50m')
+  })
+
+  test('a limit past 100% with no reset time reads "limit reached", not "resets in 0s"', () => {
+    const over = predict5h([{ at: T0, kind: 'spend_limit', percentUsed: 105 }], T0)
+
+    expect(over?.state).toBe('limited')
+    expect(predictionText(over ?? { state: 'limited', percentUsed: 105, color: 'error' })).toBe('limit reached')
   })
 })
 
@@ -225,6 +235,15 @@ describe('toast claims', () => {
     const higher = reading(MIN, 96)
     const [c, d] = await Promise.all([claimToast(store, higher, T0), claimToast(store, higher, T0)])
     expect([c, d].filter(won => won !== undefined)).toEqual([95])
+  })
+
+  test('a window with no reset time releases its claims once it drops back below', () => {
+    const spend = (percentUsed: number): Reading => ({ at: T0, kind: 'spend_limit', percentUsed })
+
+    expect(releasedToastKeys(spend(96))).toEqual([])
+    expect(releasedToastKeys(spend(85))).toEqual([toastKey('spend_limit', 95, undefined)])
+    expect(releasedToastKeys(spend(10))).toEqual([toastKey('spend_limit', 80, undefined), toastKey('spend_limit', 95, undefined)])
+    expect(releasedToastKeys(reading(0, 10))).toEqual([])
   })
 
   test('a key whose window reset over a day ago can be pruned', () => {
