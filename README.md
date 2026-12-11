@@ -28,17 +28,35 @@ Hover the band for token counts, burn rates, reset times and running subagents. 
 
 ## Install
 
-Clone the repository, then add its folder to the `env` block of `~/.claude/settings.json`:
+No clone needed: this repository is its own plugin marketplace. Install with any one of these:
 
-```json
-{
-  "env": {
-    "CLAUDE_CODE_PLUGIN_DIRS": "~/Projects/emberclock"
-  }
-}
+At the prompt of a Claude Code session in a terminal:
+
+```text
+/plugin install emberclock --marketplace it-works-on-local-dev/emberclock
 ```
 
-Restart the Code tab's session: Claude Code reads that setting when a session starts.
+From a shell:
+
+```bash
+claude plugin install emberclock --marketplace it-works-on-local-dev/emberclock
+```
+
+In the desktop app, where `/plugin` doesn't run: click **+** next to the prompt box, then **Plugins**, **Add marketplace** with `it-works-on-local-dev/emberclock`, then **Add plugin**.
+
+Answer `y` to add the marketplace, then pick the user scope so Emberclock loads in every session, the desktop app's Code tab included. It is active as soon as it installs.
+
+### Update
+
+Every commit to `main` is a new version. To get the latest, fetch the marketplace, then update the plugin and restart the session:
+
+```bash
+claude plugin marketplace update emberclock
+```
+
+```bash
+claude plugin update emberclock
+```
 
 ## Commands
 
@@ -56,9 +74,22 @@ The band's `[-]` collapses it for the current session only.
 ## Turn it off or remove it
 
 - To hide the band: `/emberclock off`.
-- To remove Emberclock: delete the `CLAUDE_CODE_PLUGIN_DIRS` line from `~/.claude/settings.json` and restart the session. You can then delete the cloned folder too.
+- To turn Emberclock off without removing it: `claude plugin disable emberclock`, and `claude plugin enable emberclock` to turn it back on.
+- To remove Emberclock: `claude plugin uninstall emberclock`, then `claude plugin marketplace remove emberclock` to drop its marketplace too.
 
 ## Developing
+
+To run Emberclock from a clone instead of the installed plugin, uninstall the plugin first so the two don't both load. Then add the clone's folder to the `env` block of `~/.claude/settings.json` and restart the session: Claude Code reads that setting when a session starts.
+
+```json
+{
+  "env": {
+    "CLAUDE_CODE_PLUGIN_DIRS": "~/Projects/emberclock"
+  }
+}
+```
+
+Checks:
 
 ```bash
 claude plugin validate .

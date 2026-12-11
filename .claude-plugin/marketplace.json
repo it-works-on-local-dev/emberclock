@@ -1,0 +1,6 @@
+{
+  "name": "emberclock",
+  "owner": { "name": "it-works-on-local-dev" },
+  "description": "Emberclock: token usage, plan-limit predictions and a prompt-cache clock above the prompt",
+  "plugins": [{ "name": "emberclock", "source": "./" }]
+}
